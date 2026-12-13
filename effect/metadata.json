@@ -2,10 +2,12 @@
     "KPackageStructure": "KWin/Effect",
     "KPlugin": {
         "Name": "Kiri animations",
+        "Name[zh_CN]": "Kiri 动画",
         "Name[ru]": "Kiri: анимации",
         "Name[uk]": "Kiri: анімації",
         "Name[de]": "Kiri-Animationen",
         "Description": "Smoothly animates window moves and resizes of tiled windows, like niri",
+        "Description[zh_CN]": "像 niri 一样，为平铺窗口的移动和调整大小提供平滑动画",
         "Description[ru]": "Плавная анимация перемещения и изменения размера окон в мозаике, как в niri",
         "Description[uk]": "Плавна анімація переміщення та зміни розміру плиткових вікон, як у niri",
         "Description[de]": "Animiert das Verschieben und Ändern der Größe gekachelter Fenster sanft, wie in niri",
