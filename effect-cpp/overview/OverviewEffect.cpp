@@ -188,6 +188,13 @@ public:
             m_passed.insert(event->nativeScanCode);
             return false;
         }
+        // a modifier that is bound alone (Meta = Overview: toggle): its press and release go to KWin, which fires the shortcut
+        // on the release. A modifier nobody bound alone stays here, so the launcher's Meta tap is still swallowed.
+        if (event->state == KeyboardKeyState::Pressed && modifierKey && isBoundAlone(event->key)) {
+            m_gated.remove(event->nativeScanCode);
+            m_passed.insert(event->nativeScanCode);
+            return false;
+        }
         if (event->state == KeyboardKeyState::Pressed && isAllowed(event)) {
             m_gated.remove(event->nativeScanCode);
             m_passed.insert(event->nativeScanCode);
@@ -217,6 +224,18 @@ public:
     }
 
 private:
+    bool isBoundAlone(Qt::Key key)
+    {
+        reload();
+        const bool meta = key == Qt::Key_Meta || key == Qt::Key_Super_L || key == Qt::Key_Super_R;
+        for (const Qt::Key bound : std::as_const(m_alone)) {
+            if (bound == key || (meta && bound == Qt::Key_Meta)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     bool isAllowed(KeyboardKeyEvent *event)
     {
         const Qt::KeyboardModifiers mods = event->modifiersRelevantForGlobalShortcuts;
@@ -253,6 +272,7 @@ private:
         }
         m_modified = modified;
         m_bindings.clear();
+        m_alone.clear();
         KConfig config(path, KConfig::SimpleConfig);
         auto addGroup = [this](const KConfigGroup &group, const QStringList &only) {
             const QStringList keys = only.isEmpty() ? group.keyList() : only;
@@ -269,17 +289,35 @@ private:
                 }
             }
         };
+        auto addAlone = [this](const KConfigGroup &group) {
+            for (const QString &name : group.keyList()) {
+                const QStringList entry = group.readEntry(name, QStringList());
+                if (entry.isEmpty()) {
+                    continue;
+                }
+                for (const QString &text : entry.first().split(QLatin1Char('\t'), Qt::SkipEmptyParts)) {
+                    const QKeySequence seq = QKeySequence::fromString(text, QKeySequence::PortableText);
+                    if (seq.count() == 1 && (seq[0].key() == Qt::Key_Meta || seq[0].key() == Qt::Key_Control || seq[0].key() == Qt::Key_Alt || seq[0].key() == Qt::Key_Shift)) {
+                        m_alone.push_back(seq[0].key());
+                    }
+                }
+            }
+        };
         addGroup(config.group(QStringLiteral("kiri")), {QStringLiteral("overview"), QStringLiteral("overview-open"), QStringLiteral("overview-close")});
         // the session (lock, logout), power, audio, media and screenshots: every shortcut of these components
         for (const QString &component : {QStringLiteral("ksmserver"), QStringLiteral("kmix"), QStringLiteral("org_kde_powerdevil"), QStringLiteral("mediacontrol")}) {
             addGroup(config.group(component), {});
         }
+        // a modifier bound alone to a Kiri shortcut (Meta = Overview: toggle). The launcher's own Meta tap is not in this group,
+        // so it stays swallowed.
+        addAlone(config.group(QStringLiteral("kiri")));
         addGroup(config.group(QStringLiteral("services")).group(QStringLiteral("org.kde.spectacle.desktop")), {});
         addGroup(config.group(QStringLiteral("org.kde.spectacle.desktop")), {});
     }
 
     OverviewEffect *m_effect;
     QList<QPair<Qt::Key, Qt::KeyboardModifiers>> m_bindings;
+    QList<Qt::Key> m_alone;
     QSet<quint32> m_passed;
     QSet<quint32> m_gated;
     QDateTime m_modified;
