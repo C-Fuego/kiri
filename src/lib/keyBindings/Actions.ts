@@ -534,6 +534,8 @@ class Actions {
     public readonly columnWidthMaximize = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
         const desktop = grid.desktop;
         const fullWidth = Math.min(Math.max(desktop.tilingArea.width, column.getMinWidth()), column.getMaxWidth());
+        // the area can be fractional (165 % scale) while KWin snaps the frame to whole pixels, so match within 1 px
+        const isFull = () => Math.abs(column.getWidth() - fullWidth) < 1;
         if (column.isAutoFullWidth()) {
             // maximizeSingleColumn made it full width: the shortcut takes it back to its own width, which counts as the
             // user's choice from now on
@@ -547,16 +549,16 @@ class Actions {
             // KWin keeps the window maximized in the grid and the full area pins its frame: niri has no such state, so
             // the column goes back to its own width first
             window.client.setMaximize(false, false);
-            if (column.getWidth() !== fullWidth) {
+            if (!isFull()) {
                 desktop.scrollCenterVisible(column);
                 return;
             }
         }
-        if (column.getWidth() === fullWidth && column.widthBeforeMaximize !== undefined) {
+        if (isFull() && column.widthBeforeMaximize !== undefined) {
             const restoreWidth = column.widthBeforeMaximize;
             column.widthBeforeMaximize = undefined;
             column.setWidth(restoreWidth, true, false, true);
-        } else if (column.getWidth() !== fullWidth) {
+        } else if (!isFull()) {
             column.widthBeforeMaximize = column.getWidth();
             column.setWidth(fullWidth, true);
         } else if (!window.fillsWidth()) {
@@ -571,7 +573,7 @@ class Actions {
                 target = Math.floor((area - grid.config.gapsInnerHorizontal) / 2);
             }
             target = Math.min(Math.max(target, column.getMinWidth()), column.getMaxWidth());
-            if (target !== fullWidth) {
+            if (Math.abs(target - fullWidth) >= 1) {
                 column.setWidth(target, true, false, true);
             }
         }
