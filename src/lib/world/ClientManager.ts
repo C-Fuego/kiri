@@ -124,7 +124,9 @@ class ClientManager {
         const open = this.windowRuleEnforcer.resolve(kwinClient, true);
         let wantedDesktop: KwinDesktop|undefined;
         let openOutput: Output|undefined;
-        if (!existing && outputName === undefined && kwinClient.normalWindow && kwinClient.transientFor === null) {
+        // (Spectacle's region selection puts a window on every monitor itself: each stays where it is)
+        if (!existing && outputName === undefined && kwinClient.normalWindow && kwinClient.transientFor === null &&
+            !kwinClient.resourceClass.endsWith("spectacle")) {
             // KWin opens it on the output under the pointer; niri opens it on the focused monitor
             const focused = this.desktopManager.outputForNewWindow(kwinClient);
             const output = focused === null ? undefined : Workspace.screens.find(screen => screen.name === focused);
