@@ -2447,6 +2447,7 @@ bool SwipeEffect::touchMotion(qint32 id, const QPointF &pos, std::chrono::micros
 bool SwipeEffect::touchUp(qint32 id, std::chrono::microseconds time)
 {
     m_touchPoints.remove(id);
+    m_touchDownPos.remove(id); // the travel is measured from where the fingers still down landed
     if (m_touch == Touch::Swiping) {
         // the first finger up ends the swipe (libinput does the same when the count changes); the rest is eaten
         QMetaObject::invokeMethod(this, [this, time] { touchSwipe(2, QPointF(), time); }, Qt::QueuedConnection);
