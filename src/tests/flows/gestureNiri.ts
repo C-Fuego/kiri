@@ -497,3 +497,20 @@ tests.register("Gesture pointer drag: the view moves 1:1 with the pointer (niri)
     world.gestureRaw(JSON.stringify({ id: 2, f: 3, phase: "h", end: false, ev: [[0, 100]] })); // a touchpad swipe after it
     Assert.assert(desktop.getRawVisual().scale !== 1, { message: "a touchpad swipe scales by the working width again" });
 });
+
+tests.register("Gesture swipe: a pinned column is not carried by the fingers", 1, () => {
+    const config = getDefaultConfig();
+    config.gestureScroll = true;
+    const { qtMock, workspaceMock, world } = init(config, { width: 1600, height: 900 });
+    const clients = workspaceMock.createClientsWithWidths(400, 800, 800, 800);
+    workspaceMock.activeWindow = clients[0];
+    qtMock.fireShortcut("column-toggle-pin-start");
+    workspaceMock.activeWindow = clients[1];
+    swipeCalls.length = 0;
+    world.gestureRaw(JSON.stringify({ id: 1, phase: "h", end: false, ev: [[1000, 40]] }));
+    const begin = swipeCalls.filter(call => call.member === "begin");
+    Assert.equal(begin.length, 1);
+    const ids: string[] = JSON.parse(begin[0].arg).ids;
+    Assert.assert(ids.indexOf(String(clients[1].internalId)) !== -1, { message: "the others scroll" });
+    Assert.equal(ids.indexOf(String(clients[0].internalId)), -1, { message: "the pinned window stays" });
+});

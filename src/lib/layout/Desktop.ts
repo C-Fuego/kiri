@@ -334,7 +334,8 @@ class Desktop {
 
     public getRawVisual() {
         const ids: string[] = [];
-        for (const column of this.grid.getColumns()) {
+        // a pinned column stays where it is, the swipe must not carry it
+        for (const column of this.grid.getScrollingColumns()) {
             for (const window of column.getWindows()) {
                 ids.push(String(window.client.kwinClient.internalId));
             }
