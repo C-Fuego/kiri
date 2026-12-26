@@ -5,6 +5,7 @@ class DesktopManager {
     private lastFocusedOutputName: string | null = null;
     // KWin builds the list of screens at every read: it is read again when the outputs change
     private screenList: Output[] = [];
+    private screenChangedAt = -Infinity;
     private kwinActivities: Set<string>;
     private kwinDesktops: Set<KwinDesktop>;
 
@@ -180,8 +181,17 @@ class DesktopManager {
             () => this.getOutputCount(),
             this.focusPasser,
         );
+        desktop.onScreenChanged(this.screenChangedAt);
         this.desktops.set(desktopKey, desktop);
         return desktop;
+    }
+
+    // the outputs changed: the desktops made from now on (a returning output's) are settling too
+    public onScreenChanged() {
+        this.screenChangedAt = Date.now();
+        for (const desktop of this.desktops.values()) {
+            desktop.onScreenChanged(this.screenChangedAt);
+        }
     }
 
     public getProfile(desktop: Desktop): LayoutProfile {

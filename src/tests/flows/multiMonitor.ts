@@ -773,3 +773,33 @@
         Assert.assert(stripX(d) >= 800, { message: "d back: " + stripX(d) });
     });
 }
+
+{
+    const right = () => new MockQmlRect(800, 0, 800, 600);
+    function setup(config = getDefaultConfig()) {
+        const result = init(config);
+        result.workspaceMock.setOutputs(["DP-1", screen], ["DP-2", right()]);
+        return result;
+    }
+    function unplug(workspaceMock: MockWorkspace, clients: MockKwinClient[]) {
+        workspaceMock.removeOutput("DP-2");
+        for (const client of clients) {
+            const frame = client.getFrameGeometryCopy();
+            client.frameGeometry = new MockQmlRect(frame.x - 800, frame.y, frame.width, frame.height);
+        }
+        workspaceMock.screensChanged.fire();
+    }
+    tests.register("Multi-monitor: a replugged monitor's restored windows do not set column widths", 2, () => {
+        const { workspaceMock } = setup();
+        workspaceMock.createClientsWithWidths(200);
+        const [c] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 300, 300));
+        unplug(workspaceMock, [c]);
+        // KWin announces the new screen size before the new list of outputs
+        workspaceMock.addOutput("DP-2", right());
+        workspaceMock.virtualScreenSizeChanged.fire();
+        workspaceMock.screensChanged.fire();
+        const placed = c.getFrameGeometryCopy();
+        c.frameGeometry = new MockQmlRect(placed.x, placed.y, 500, placed.height);
+        Assert.equal(c.getActualFrameGeometry().width, 300);
+    });
+}

@@ -1224,9 +1224,7 @@ class World {
 
     public onScreenResized(outputChanged = false) {
         if (outputChanged) {
-            for (const desktop of this.desktopManager.getAllDesktops()) {
-                desktop.onScreenChanged();
-            }
+            this.desktopManager.onScreenChanged();
         }
         this.screenResizedDelayer.run();
     }

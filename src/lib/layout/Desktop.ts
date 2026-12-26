@@ -58,8 +58,8 @@ class Desktop {
 
     private screenChangedAt = -Infinity;
 
-    public onScreenChanged() {
-        this.screenChangedAt = Date.now();
+    public onScreenChanged(at: number) {
+        this.screenChangedAt = at;
     }
 
     public isScreenSettling() {
