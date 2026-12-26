@@ -2370,6 +2370,7 @@ bool SwipeEffect::touchDown(qint32 id, const QPointF &pos, std::chrono::microsec
 {
     if (m_touch == Touch::Swiping || m_touch == Touch::Drained) {
         m_touchPoints.insert(id, pos); // a late finger belongs to the gesture: nobody else gets it
+        m_touchLast = touchCentroid(); // and where it lands is no travel
         return true;
     }
     if (!m_touchPoints.isEmpty() && time - m_touchLastDown > std::chrono::seconds(10)) {
