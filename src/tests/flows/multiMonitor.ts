@@ -789,6 +789,20 @@
         }
         workspaceMock.screensChanged.fire();
     }
+    tests.register("Multi-monitor: a window's new minimum height counts on the unfocused monitor too", 2, () => {
+        const { qtMock, workspaceMock, world } = init(getDefaultConfig());
+        workspaceMock.setOutputs(["DP-1", screen], ["DP-2", new MockQmlRect(800, 0, 800, 600)]);
+        const [a] = workspaceMock.createClientsWithWidths(200);
+        const [c] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 300, 300));
+        const [d] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 300, 300));
+        workspaceMock.activeWindow = d;
+        qtMock.fireShortcut("window-consume-or-expel-left");
+        Assert.equal(c.getActualFrameGeometry().x, d.getActualFrameGeometry().x, { message: "one column" });
+        workspaceMock.activeWindow = a;
+        c.minSize = new MockQmlSize(100, 400);
+        (world as any).minSizeTimer.triggered.fire(); // KWin tells nobody about it
+        Assert.assert(c.getActualFrameGeometry().height >= 400, { message: "tall enough: " + c.getActualFrameGeometry().height });
+    });
     tests.register("Multi-monitor: a replugged monitor's restored windows do not set column widths", 2, () => {
         const { workspaceMock } = setup();
         workspaceMock.createClientsWithWidths(200);

@@ -107,10 +107,13 @@ class World {
             this.minSizeTimer.interval = 500;
             this.minSizeTimer.repeat = true;
             this.minSizeTimer.triggered.connect(() => {
-                let changed = this.desktopManager.getCurrentDesktop()?.grid.minHeightsChanged() ?? false;
+                let changed = false;
                 // a panel can change the space it reserves without moving (Plasma's "Windows go below" panels do it when
                 // edit mode ends), and KWin tells scripts nothing then: compare the work area too
                 for (const desktop of this.desktopManager.getAllDesktops()) {
+                    if (desktop.isShown() && desktop.grid.minHeightsChanged()) {
+                        changed = true; // on every monitor, not only the focused one
+                    }
                     if (desktop.isAreaStale()) {
                         desktop.onLayoutChanged();
                         changed = true;
