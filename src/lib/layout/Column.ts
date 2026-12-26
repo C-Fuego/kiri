@@ -63,6 +63,7 @@ class Column {
             this.refitToArea(fromArea.width, this.width, this.fixedWidth, fromArea.height);
             for (const window of this.windows.iterator()) {
                 window.client.kwinClient.desktops = [targetGrid.desktop.kwinDesktop];
+                window.followOutput();
             }
             // KWin does not announce the activation of the active window again, so the new grid learns of the focus here
             const focused = this.getWindows().find(window => window.isFocused());

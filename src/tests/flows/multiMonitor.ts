@@ -803,6 +803,25 @@
         (world as any).minSizeTimer.triggered.fire(); // KWin tells nobody about it
         Assert.assert(c.getActualFrameGeometry().height >= 400, { message: "tall enough: " + c.getActualFrameGeometry().height });
     });
+    for (const mode of ["maximized", "full-screen"]) {
+        tests.register("Multi-monitor: a " + mode + " window outside the grid moves to the other monitor with its column", 1, () => {
+            const config = getDefaultConfig();
+            config.tileMaximized = false;
+            config.tileFullScreen = false;
+            const { qtMock, workspaceMock } = init(config);
+            workspaceMock.setOutputs(["DP-1", screen], ["DP-2", new MockQmlRect(800, 0, 800, 600)]);
+            const [, b] = workspaceMock.createClientsWithWidths(200, 200);
+            workspaceMock.activeWindow = b;
+            if (mode === "maximized") {
+                b.setMaximize(true, true);
+            } else {
+                b.fullScreen = true;
+            }
+            Assert.equal(b.output.name, "DP-1");
+            qtMock.fireShortcut("column-move-to-monitor-right");
+            Assert.equal(b.output.name, "DP-2");
+        });
+    }
     tests.register("Multi-monitor: a replugged monitor's restored windows do not set column widths", 2, () => {
         const { workspaceMock } = setup();
         workspaceMock.createClientsWithWidths(200);

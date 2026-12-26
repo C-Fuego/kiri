@@ -32,6 +32,7 @@ interface Workspace {
 
     clientArea(option: ClientAreaOption, output: Output, kwinDesktop: KwinDesktop): QmlRect;
     raiseWindow(kwinClient: KwinClient): void;
+    sendClientToScreen(kwinClient: KwinClient, output: Output): void;
     // Plasma 6.7 and later
     currentDesktopForScreen?(output: Output): KwinDesktop;
     setCurrentDesktopForScreen?(desktop: KwinDesktop, output: Output): void;
