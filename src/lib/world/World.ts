@@ -333,6 +333,7 @@ class World {
                     heightRatios: column.getHeightRatios(),
                     tabbed: column.isTabbed(),
                     output: desktop.outputName,
+                    homeOutput: column.homeOutput,
                     width: column.captureWidth(),
                 });
             }
@@ -404,6 +405,7 @@ class World {
             }
 
             const column = windows[0].column;
+            column.homeOutput = savedColumn.homeOutput; // its output is still unplugged
             for (const window of windows) {
                 if (window.column !== column && window.column.grid === column.grid) {
                     window.moveToColumn(column, true, FocusPassing.Type.None);
@@ -1234,6 +1236,7 @@ namespace World {
     export interface Layout {
         columns: {
             output?: string;
+            homeOutput?: string;
             windows: {
                 id: string;
                 fullScreen: boolean;

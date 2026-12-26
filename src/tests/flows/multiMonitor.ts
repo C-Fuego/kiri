@@ -701,3 +701,39 @@
         Assert.equal(workspaceMock.activeWindow, f);
     });
 }
+
+{
+    const right = () => new MockQmlRect(800, 0, 800, 600);
+    const stripX = (c: MockKwinClient) => (Workspace as MockWorkspace).placeInStrip(c.getActualFrameGeometry()).x;
+    function setup(config = getDefaultConfig()) {
+        const result = init(config);
+        result.workspaceMock.setOutputs(["DP-1", screen], ["DP-2", right()]);
+        return result;
+    }
+    function unplug(workspaceMock: MockWorkspace, clients: MockKwinClient[]) {
+        workspaceMock.removeOutput("DP-2");
+        for (const client of clients) {
+            const frame = client.getFrameGeometryCopy();
+            client.frameGeometry = new MockQmlRect(frame.x - 800, frame.y, frame.width, frame.height);
+        }
+        workspaceMock.screensChanged.fire();
+    }
+    function replug(workspaceMock: MockWorkspace) {
+        workspaceMock.addOutput("DP-2", right());
+        workspaceMock.screensChanged.fire();
+    }
+
+    tests.register("Multi-monitor: columns go back to their monitor after a reload while it was unplugged", 2, () => {
+        const config = getDefaultConfig();
+        const { workspaceMock, world } = setup(config);
+        const [a] = workspaceMock.createClientsWithWidths(200);
+        const [c] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 200, 300));
+        unplug(workspaceMock, [c]);
+        const json = JSON.stringify(world.captureLayout());
+        world.destroy();
+        new World(config, null, Kiri.parseState(json));
+        replug(workspaceMock);
+        Assert.assert(stripX(c) >= 800, { message: "back: " + stripX(c) });
+        Assert.assert(stripX(a) < 800, { message: "stays" });
+    });
+}
