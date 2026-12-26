@@ -45,6 +45,29 @@
         });
     });
 
+    // issue 183: after an update the new script runs with the old effects until the next login, and those paint a column that
+    // was parked sideways a whole screen away from its place
+    tests.register("Multi-monitor: with effects that don't know it a parked column is not moved sideways", 3, () => {
+        const original = qmlBase;
+        const bridge: any = { decorationsEffect: true, parkSideways: false, tabIndicators: [] };
+        qmlBase = new Proxy(bridge, { get: (target, property) => property in target ? target[property] : () => {} });
+        try {
+            const { qtMock, workspaceMock, world } = setup();
+            const clients = workspaceMock.createClientsWithWidths(500, 500, 500, 500);
+            const parked = () => clients.filter(client => client.getActualFrameGeometry().y >= 600);
+            qtMock.fireShortcut("focus-start");
+            Assert.assert(parked().length > 0, { message: "columns out of view are parked" });
+            for (const client of parked()) {
+                Assert.assert(client.getActualFrameGeometry().y < 1200, { message: "in the first row, which means not moved" });
+            }
+            bridge.parkSideways = true; // logged in again: the new effects
+            world.rearrange();
+            Assert.assert(parked().some(client => client.getActualFrameGeometry().y >= 1200), { message: "moved below its own output" });
+        } finally {
+            qmlBase = original;
+        }
+    });
+
     tests.register("Multi-monitor: the keys act on the strip of the focused window", 5, () => {
         const { qtMock, workspaceMock } = setup();
         const [a, b] = workspaceMock.createClientsWithWidths(300, 300);

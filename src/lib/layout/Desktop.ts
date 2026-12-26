@@ -484,7 +484,7 @@ class Desktop {
         const all = this.getOutputCount() > 1 ? Workspace.clientArea(ClientAreaOption.FullArea, this.getScreen(), this.kwinDesktop) : null;
         const parkTop = all !== null ? rectBottom(all) : null;
         const parkRow = all !== null ? Math.round(all.height) : 0;
-        const parkUnit = all !== null ? Math.round(Math.min(...Workspace.screens.map(screen => Desktop.getFullScreenArea(screen, this.kwinDesktop).width))) : 0;
+        const parkUnit = all !== null && canParkSideways() ? Math.round(Math.min(...Workspace.screens.map(screen => Desktop.getFullScreenArea(screen, this.kwinDesktop).width))) : 0;
         if (parkTop !== this.parkTop || parkRow !== this.parkRow || parkUnit !== this.parkUnit) {
             this.parkTop = parkTop;
             this.parkRow = parkRow;

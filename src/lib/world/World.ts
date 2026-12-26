@@ -1000,6 +1000,11 @@ class World {
         this.clientManager.reapplyOpacities();
     }
 
+    // something the layout depends on changed outside of it
+    public rearrange() {
+        this.do(() => {});
+    }
+
     // puts every window where it belongs again
     public relayout() {
         this.do((clientManager, desktopManager) => {
