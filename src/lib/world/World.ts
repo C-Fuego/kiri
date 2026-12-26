@@ -846,7 +846,9 @@ class World {
                 }
             });
         }
-        if (swipe.end) {
+        // only a horizontal swipe ends the view's gesture: the end of a tap or of a desktop switch made while the view
+        // still settles would release it a second time, with the old flick's speed
+        if (swipe.end && swipe.phase === "h") {
             this.gestureEndDelayer.stop();
             this.gestureRelease();
         }
