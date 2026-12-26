@@ -40,6 +40,8 @@ class MockKwinClient {
     public normalWindow = true;
     public desktopWindow = false;
     public hidden = false;
+    public inputMethod = false;
+    public readonly hiddenChanged = new MockQSignal<[]>();
     public managed = true;
     public popupWindow = false;
     public appletPopup = false;

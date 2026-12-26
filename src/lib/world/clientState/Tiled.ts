@@ -309,6 +309,10 @@ namespace ClientState {
                     return;
                 }
 
+                if (!kwinClient.resize && !kwinClient.move && client.isUnderScreenKeyboard()) {
+                    return;
+                }
+
                 const oldCenterX = oldGeometry.x + oldGeometry.width/2;
                 const oldCenterY = oldGeometry.y + oldGeometry.height/2;
                 const newCenterX = newGeometry.x + newGeometry.width/2;

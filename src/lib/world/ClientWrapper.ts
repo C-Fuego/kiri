@@ -264,7 +264,7 @@ class ClientWrapper {
 
     private recordAnswer(frame: { width: number, height: number }) {
         const asked = this.askedSize;
-        if (asked === null || (frame.width === asked.width && frame.height === asked.height)) {
+        if (asked === null || (frame.width === asked.width && frame.height === asked.height) || this.isUnderScreenKeyboard()) {
             return;
         }
         const answer = { askedWidth: asked.width, askedHeight: asked.height, width: frame.width, height: frame.height };
@@ -490,6 +490,11 @@ class ClientWrapper {
             rect: Qt.rect(placed.x, placed.y, newGeometry.width, newGeometry.height),
             onlyMoved: keptSize || sameSize,
         };
+    }
+
+    // KWin has made room for the on-screen keyboard, or is about to
+    public isUnderScreenKeyboard() {
+        return isUnderScreenKeyboard(this.kwinClient, this.lastPlacement);
     }
 
     public isManipulatingGeometry(newGeometry: QmlRect | null) {

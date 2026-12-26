@@ -1000,6 +1000,15 @@ class World {
         this.clientManager.reapplyOpacities();
     }
 
+    // puts every window where it belongs again
+    public relayout() {
+        this.do((clientManager, desktopManager) => {
+            for (const desktop of desktopManager.getAllDesktops()) {
+                desktop.onLayoutChanged();
+            }
+        });
+    }
+
     public overviewWarmSoon() {
         this.overview.warmSoon();
     }

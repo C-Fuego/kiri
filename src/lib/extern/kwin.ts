@@ -85,6 +85,8 @@ interface KwinClient {
     readonly desktopWindow: boolean;
     readonly managed: boolean;
     readonly popupWindow: boolean;
+    readonly inputMethod?: boolean; // the on-screen keyboard
+    readonly hiddenChanged?: QSignal<[]>;
     readonly appletPopup: boolean;
     readonly notification?: boolean;
     readonly criticalNotification?: boolean;
