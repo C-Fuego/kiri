@@ -923,6 +923,10 @@ void DesktopSwitchEffect::swipeGestureUpdate(PointerSwipeGestureUpdateEvent *eve
             return;
         }
         m_swipePhase = SwipePhase::Vertical;
+        // kiri_swipe also knows a touchscreen swipe, which follows the fingers whatever the touchpad is set to
+        if (QObject *swipe = effects->property("kiriSwipeObject").value<QObject *>()) {
+            QMetaObject::invokeMethod(swipe, "natural", Qt::DirectConnection, Q_RETURN_ARG(bool, m_swipeNatural));
+        }
         m_swipeOutput = PerScreen::gestureOutput();
         LogicalOutput *output = m_swipeOutput;
         const int row = effects->desktopGridCoords(kiriCurrentDesktop(output)).y();
