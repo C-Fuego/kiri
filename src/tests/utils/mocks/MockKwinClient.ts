@@ -432,7 +432,7 @@ class MockKwinClient {
         this.setFrameByKwin(new MockQmlRect(x, y, frame.width, frame.height));
     }
 
-    private setFrameByKwin(frameGeometry: MockQmlRect) {
+    public setFrameByKwin(frameGeometry: MockQmlRect) {
         this.kwinChange = true;
         this.frameGeometry = frameGeometry;
     }

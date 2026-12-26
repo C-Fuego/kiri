@@ -249,7 +249,11 @@ class Column {
             return;
         }
 
+        const oldWidth = this.width;
         this.width = width;
+        for (const window of this.windows.iterator()) {
+            window.client.onSlotWidthChanged(oldWidth, width);
+        }
         if (setPreferred) {
             for (const window of this.windows.iterator()) {
                 window.client.preferredWidth = width;
