@@ -957,7 +957,8 @@ void DesktopSwitchEffect::pointerButton(PointerButtonEvent *event)
         m_swipeFingers = 0;
         m_swipePointer = true;
         m_swipePhase = column ? SwipePhase::Pending : SwipePhase::Idle;
-    } else if (m_swipePointer && event->buttons == Qt::NoButton) {
+    } else if (m_swipePointer) {
+        // over with the middle button, whatever other buttons are still held (their release is not looked at here)
         m_swipePointer = false;
         swipeFinish(event->timestamp);
     }
