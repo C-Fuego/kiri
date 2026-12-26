@@ -680,3 +680,24 @@
         });
     });
 }
+
+{
+    const right = () => new MockQmlRect(800, 0, 800, 600);
+    function setup(config = getDefaultConfig()) {
+        const result = init(config);
+        result.workspaceMock.setOutputs(["DP-1", screen], ["DP-2", right()]);
+        return result;
+    }
+
+    tests.register("Multi-monitor: focus-monitor takes a monitor with only a floating window", 3, () => {
+        const { qtMock, workspaceMock } = setup();
+        const [a] = workspaceMock.createClientsWithWidths(300);
+        const [f] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 200, 300));
+        workspaceMock.activeWindow = f;
+        qtMock.fireShortcut("window-toggle-floating");
+        workspaceMock.activeWindow = a;
+        qtMock.fireShortcut("focus-monitor-right");
+        Assert.equal(f.output.name, "DP-2", { message: "setup" });
+        Assert.equal(workspaceMock.activeWindow, f);
+    });
+}

@@ -1857,12 +1857,12 @@ class ClientManager {
         return null;
     }
 
-    private isFloatingOnCurrentDesktop(kwinClient: KwinClient) {
+    private isFloatingOnCurrentDesktop(kwinClient: KwinClient, output = this.desktopManager.getFocusedOutput()) {
         return this.isUserFloating(kwinClient) &&
             !kwinClient.minimized &&
             kwinClient.desktops.includes(currentDesktopOn(kwinClient.output)) &&
             (kwinClient.activities.length === 0 || kwinClient.activities.includes(Workspace.currentActivity)) &&
-            kwinClient.output === this.desktopManager.getFocusedOutput();
+            kwinClient.output.name === output.name;
     }
 
     // niri's focus-left/right/up/down in the floating layer: the nearest window in that direction
@@ -1895,8 +1895,9 @@ class ClientManager {
     }
 
     public getTopFloatingOnOutput(output: Output) {
-        for (const kwinClient of this.floatingFocusOrder.slice().reverse()) {
-            if (this.isFloatingOnCurrentDesktop(kwinClient) && kwinClient.output.name === output.name && !kwinClient.minimized) {
+        const unordered = Array.from(this.clientMap.keys()).filter(c => !this.floatingFocusOrder.includes(c));
+        for (const kwinClient of [...this.floatingFocusOrder.slice().reverse(), ...unordered.reverse()]) {
+            if (this.isFloatingOnCurrentDesktop(kwinClient, output)) {
                 return kwinClient;
             }
         }
