@@ -737,3 +737,39 @@
         Assert.assert(stripX(a) < 800, { message: "stays" });
     });
 }
+
+{
+    const right = () => new MockQmlRect(800, 0, 800, 600);
+    const stripX = (c: MockKwinClient) => (Workspace as MockWorkspace).placeInStrip(c.getActualFrameGeometry()).x;
+    function setup(config = getDefaultConfig()) {
+        const result = init(config);
+        result.workspaceMock.setOutputs(["DP-1", screen], ["DP-2", right()]);
+        return result;
+    }
+    function unplug(workspaceMock: MockWorkspace, clients: MockKwinClient[]) {
+        workspaceMock.removeOutput("DP-2");
+        for (const client of clients) {
+            const frame = client.getFrameGeometryCopy();
+            client.frameGeometry = new MockQmlRect(frame.x - 800, frame.y, frame.width, frame.height);
+        }
+        workspaceMock.screensChanged.fire();
+    }
+    function replug(workspaceMock: MockWorkspace) {
+        workspaceMock.addOutput("DP-2", right());
+        workspaceMock.screensChanged.fire();
+    }
+
+    tests.register("Multi-monitor: a window expelled while its monitor is unplugged goes back with its column", 2, () => {
+        const { qtMock, workspaceMock } = setup();
+        workspaceMock.createClientsWithWidths(200);
+        const [c, d] = workspaceMock.createClientsWithFrames(new MockQmlRect(900, 100, 200, 300), new MockQmlRect(900, 100, 200, 300));
+        workspaceMock.activeWindow = d;
+        qtMock.fireShortcut("window-consume-or-expel-left");
+        unplug(workspaceMock, [c]);
+        workspaceMock.activeWindow = d;
+        qtMock.fireShortcut("window-consume-or-expel-right");
+        replug(workspaceMock);
+        Assert.assert(stripX(c) >= 800, { message: "c back: " + stripX(c) });
+        Assert.assert(stripX(d) >= 800, { message: "d back: " + stripX(d) });
+    });
+}

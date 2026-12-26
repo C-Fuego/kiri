@@ -37,6 +37,10 @@ class Window {
         if (targetColumn === this.column) {
             return;
         }
+        // a new column made beside an evacuated one goes back with it when the output returns
+        if (targetColumn.getWindowCount() === 0 && targetColumn.grid.desktop.outputName === this.column.grid.desktop.outputName) {
+            targetColumn.homeOutput = this.column.homeOutput;
+        }
         this.column.onWindowRemoved(this, passFocus);
         this.column = targetColumn;
         targetColumn.onWindowAdded(this, bottom, after);
