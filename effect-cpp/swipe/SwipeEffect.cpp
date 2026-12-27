@@ -67,6 +67,13 @@ static double stripX(const EffectWindow *w)
 {
     return paintedX(w) - KiriPark::parkShift(w->frameGeometry()).x();
 }
+// how far a window is painted from its frame when the swipe has no say over it: not at all, but a parked one belongs to
+// its place in the strip, out of view, and not to the frame the script moved sideways, which can be in the middle of the
+// screen once the window is painted at its height in view (issue 183)
+static double restOffset(const EffectWindow *w)
+{
+    return -KiriPark::parkShift(w->frameGeometry()).x();
+}
 // the release has to arrive from the script within this, or the picture is dropped
 static constexpr double HeldTimeout = 0.5;
 // a swipe is painted from the lock with what the last begin said; when the script's own begin has not come within this,
@@ -1779,7 +1786,7 @@ bool SwipeEffect::scrolls(EffectWindow *w) const
 // how far the window has to be painted from its frame: where the swipe says it belongs minus where it is
 double SwipeEffect::windowOffset(EffectWindow *w) const
 {
-    double offset = 0.0;
+    double offset = restOffset(w);
     const auto it = m_g0.constFind(w);
     if (it != m_g0.constEnd() && scrolls(w) && m_visual != Visual::Fade) {
         offset = it.value() + shift() + (m_visual == Visual::Settle ? glideValue(w) : 0.0) - paintedX(w);
@@ -1793,7 +1800,7 @@ double SwipeEffect::windowOffset(EffectWindow *w) const
     return offset;
 }
 
-// each window glides from where it is painted now (painted: offset from its frame, a missing one is at its frame) to
+// each window glides from where it is painted now (painted: offset from its frame, a missing one is where it rests) to
 // where windowOffset() says from now on
 void SwipeEffect::setCatchUp(const QHash<EffectWindow *, double> &painted)
 {
@@ -1802,7 +1809,7 @@ void SwipeEffect::setCatchUp(const QHash<EffectWindow *, double> &painted)
     // still shows the window where it was
     m_catchSince = -1.0;
     for (auto it = m_g0.cbegin(); it != m_g0.cend(); ++it) {
-        const double difference = painted.value(it.key(), 0.0) - windowOffset(it.key());
+        const double difference = painted.value(it.key(), restOffset(it.key())) - windowOffset(it.key());
         if (std::abs(difference) >= 0.5) {
             m_catch.insert(it.key(), difference);
         }
@@ -2074,7 +2081,7 @@ void SwipeEffect::postPaintScreen()
         for (auto it = m_g0.cbegin(); it != m_g0.cend(); ++it) {
             const double offset = windowOffset(it.key());
             painted.insert(it.key(), offset);
-            apart = apart || std::abs(offset) >= 0.5;
+            apart = apart || std::abs(offset - restOffset(it.key())) >= 0.5;
         }
         if (apart && m_began) {
             m_sEnd = shift();
